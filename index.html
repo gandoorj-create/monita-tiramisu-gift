@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="mn"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4d9d2">
+  <title>Монитад · Тирамисуны бэлэг</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #4c2e29;
+      --muted: #785a50;
+      --berry: #9e354e;
+      --line: #d9b8a7;
+      --paper: #fffaeb;
+      --serif: "PT Serif", Georgia, "Noto Serif", serif;
+      --sans: "Nunito", "Arial", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: clamp(22px, 5vh, 56px) 19px;
+      color: var(--ink);
+      font: 16px/1.48 var(--sans);
+      background-color: #fae9df;
+      background-image:
+        radial-gradient(ellipse at 50% 40%, #fff7eb66 8%, transparent 68%),
+        repeating-linear-gradient(0deg, #b55f6b1c 0 14px, transparent 14px 28px),
+        repeating-linear-gradient(90deg, #b55f6b22 0 14px, transparent 14px 28px);
+    }
+    button, input, a { font: inherit; }
+    button, .action { cursor: pointer; touch-action: manipulation; }
+    button { color: inherit; }
+    :focus-visible { outline: 3px solid #823d56; outline-offset: 4px; }
+    main { width: min(100%, 510px); }
+    .stack { position: relative; isolation: isolate; }
+    .stack::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 2px 0 -3px;
+      transform: rotate(-2deg);
+      border: 1px solid #bf8080;
+      border-radius: 10px;
+      background: #e3a09e;
+      box-shadow: 1px 9px 22px #713d3b24;
+    }
+    .card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--paper);
+      background-image: radial-gradient(ellipse at 22% 3%, #fffef599, transparent 75%);
+      border: 1px solid #b9927f;
+      border-radius: 10px;
+      box-shadow: 0 2px 3px #7047391c;
+    }
+    .card::before, .card::after {
+      content: "";
+      display: block;
+      height: 8px;
+      background: repeating-linear-gradient(123deg, #be6770 0 9px, #f9eddb 9px 17px, #dfaaa6 17px 26px, #f9eddb 26px 34px);
+    }
+    .inside { padding: 18px clamp(14px, 5vw, 32px) 23px; text-align: center; }
+    .address-row { display: flex; align-items: center; justify-content: space-between; min-height: 50px; }
+    .address { display: flex; align-items: baseline; gap: 9px; }
+    .label {
+      margin: 0;
+      font: 700 10px/1.4 var(--mono);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .recipient {
+      border-bottom: 1px dotted #b98f80;
+      padding: 0 12px 1px 2px;
+      font: italic 25px/1.15 var(--serif);
+    }
+    .postage { display: flex; align-items: center; position: relative; height: 54px; width: 95px; }
+    .stamp {
+      position: absolute; top: 0; right: 2px;
+      width: 47px; height: 50px; transform: rotate(8deg);
+      display: grid; place-items: center; background: #b74e62;
+      -webkit-mask: radial-gradient(circle at 3px 3px, transparent 2px, #000 2.5px) -3px -3px / 7px 7px repeat;
+      mask: radial-gradient(circle at 3px 3px, transparent 2px, #000 2.5px) -3px -3px / 7px 7px repeat;
+    }
+    /* The solid center leaves only the perforated edge visible. */
+    .stamp-face {
+      position: absolute; top: 4px; right: 6px; width: 39px; height: 42px;
+      display: grid; place-items: center; transform: rotate(8deg);
+      background: #f6c7af; border: 2px solid #b74e62; outline: 1px solid #e9a295;
+    }
+    .bean, .bean::after { display: block; position: absolute; }
+    .bean { width: 12px; height: 22px; border-radius: 55% 47%; background: #903a4b; transform: rotate(32deg); }
+    .bean::after { content: ""; top: 1px; left: 4px; width: 4px; height: 18px; border-radius: 50%; border-right: 1.5px solid #f7cbaf; }
+    .waves { position: absolute; width: 50px; height: 21px; z-index: 1; left: 0; top: 25px; transform: rotate(-8deg); }
+    .waves i { display: block; height: 5px; width: 100%; border-top: 1.5px solid #b68777; border-radius: 50%; }
+    .art-zone { position: relative; display: grid; place-items: center; width: 100%; }
+    .mascot { display: block; width: min(100%, 341px); height: auto; aspect-ratio: 360 / 205; }
+    h1, .gift-title {
+      margin: 5px 0 0;
+      color: var(--ink);
+      font: 600 clamp(29px, 7.2vw, 46px)/1.12 var(--serif);
+      letter-spacing: -.045em;
+      overflow-wrap: break-word;
+    }
+    .accent { display: block; color: var(--berry); font-weight: 500; font-style: italic; }
+    .hint { min-height: 4.5em; margin: 12px auto 3px; padding: 0 3px; max-width: 360px; color: var(--muted); font-size: 15px; display: grid; place-items: center; text-wrap: pretty; }
+    .answers {
+      --button-width: clamp(80px, 27vw, 117px);
+      --half-gap: 7px;
+      position: relative;
+      width: 100%; height: 55px;
+    }
+    .choice, .action {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+      min-height: 47px; border-radius: 50px; border: 1.5px solid var(--berry);
+      padding: 9px 18px; text-decoration: none;
+      font-weight: 700; line-height: 1.15; text-align: center;
+    }
+    .choice { position: absolute; top: 3px; width: var(--button-width); font-size: 19px; -webkit-user-select: none; user-select: none; }
+    .primary { background: var(--berry); color: #fff9ef; box-shadow: 0 3px 0 #742a3b; }
+    .primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #742a3b; }
+    .secondary { color: var(--berry); background: var(--paper); }
+    #yes { z-index: 3; left: calc(50% - var(--half-gap) - var(--button-width)); box-shadow: 0 2px 0 #dda8a4; }
+    #no { left: calc(50% + var(--half-gap)); }
+    #yes.hop { animation: hop .23s ease-out; }
+    @keyframes hop { from { transform: rotate(-7deg) scale(.94); } to { transform: none; } }
+    .heart-icon { font: normal 20px/1 var(--serif); }
+    .gift-title { margin-top: 0; }
+    .gift-intro { display: block; margin-bottom: 4px; font: 500 clamp(17px, 4.2vw, 22px)/1.35 var(--serif); letter-spacing: normal; }
+    .signature { margin: 11px 0 15px; font: italic 18px/1.3 var(--serif); color: var(--muted); }
+    .ticket { position: relative; width: min(100%, 357px); margin: 0 auto; border: 1px dashed #bd8c7c; border-radius: 11px; padding: 14px 14px 15px; background: #faeada; }
+    .ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 10px; height: 16px; margin-top: -8px; background: var(--paper); border: 1px dashed #bd8c7c; }
+    .ticket::before { left: -1px; border-radius: 0 20px 20px 0; border-left: 0; }
+    .ticket::after { right: -1px; border-radius: 20px 0 0 20px; border-right: 0; }
+    .coupon-code { display: block; margin: 8px 0 4px; color: var(--ink); font: 600 20px/1.35 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; white-space: pre-wrap; -webkit-user-select: all; user-select: all; }
+    .gift-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 11px; }
+    .gift-actions .action { font-size: 14px; min-height: 44px; }
+    .sample { color: var(--muted); margin: 7px 3px 0; font-size: 14px; }
+    .copy-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+    .copy-note:empty, .download-note:empty { display: none; }
+    .quiet { background: none; border: 0; color: var(--muted); padding: 10px 12px; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+    .replay { margin: 5px auto -9px; }
+    .editor-tools { margin-top: 15px; text-align: center; }
+    .edit { display: inline-flex; align-items: center; gap: 7px; background: #fff6e7; border: 1px solid #bd9388; border-radius: 40px; padding: 8px 16px; min-height: 44px; color: #6f453d; font-weight: 700; font-size: 14px; }
+    .download-note { margin: 8px auto 0; font-size: 13px; color: #683d36; }
+    .is-open .mascot { width: min(100%, 288px); }
+    .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+    .confetti i {
+      position: absolute; top: 48%; left: 50%;
+      width: 6px; height: 10px; border-radius: 2px; background: var(--color);
+      animation: scatter 1.05s cubic-bezier(.16,.65,.38,1) both;
+    }
+    @keyframes scatter {
+      0% { opacity: 0; transform: translate(0, 15px) rotate(0); }
+      12% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--spin)); }
+    }
+    dialog { width: min(92vw, 409px); max-height: 88vh; max-height: 88svh; overflow: auto; margin: auto; padding: 26px; color: var(--ink); background: var(--paper); border: 1px solid #b9927f; border-radius: 16px; box-shadow: 0 14px 65px #4d282c44; }
+    dialog::backdrop { background: #51363278; }
+    dialog h2 { margin: 0 0 5px; font: 600 27px/1.2 var(--serif); letter-spacing: -.035em; }
+    dialog p { margin: 7px 0 18px; font-size: 14px; color: var(--muted); }
+    dialog label { display: block; margin: 13px 0 5px; font-weight: 700; font-size: 14px; }
+    dialog input { width: 100%; font-size: 16px; color: var(--ink); background: #fffdf6; padding: 11px; border: 1px solid #be9a89; border-radius: 8px; }
+    .form-buttons { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .form-error { margin: 8px 0 0; color: #8a233c; }
+    .form-error:empty { display: none; }
+    @media (max-width: 380px) {
+      body { padding-inline: 14px; }
+      .inside { padding-top: 12px; padding-bottom: 19px; }
+      .recipient { font-size: 22px; }
+      .hint { font-size: 14px; }
+    }
+    @media (max-height: 700px) {
+      .mascot { width: min(100%, 270px); }
+      .is-open .mascot { width: min(100%, 230px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+      .confetti { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="stack">
+      <article class="card" id="card" aria-label="Монитагийн тирамисуны бэлэг">
+        <div class="inside">
+          <header class="address-row">
+            <div class="address"><span class="label">Хэнд</span><span class="recipient">Монитад</span></div>
+            <div class="postage" aria-hidden="true">
+              <span class="stamp"></span><span class="stamp-face"><i class="bean"></i></span>
+              <span class="waves"><i></i><i></i><i></i></span>
+            </div>
+          </header>
+          <div class="art-zone" id="art-zone" aria-hidden="true">
+            <canvas class="mascot" id="mascot" width="900" height="512">🍰</canvas>
+          </div>
+          <section id="question">
+            <h1 id="question-title" tabindex="-1">Чойжоо чамд <em class="accent">таалагддаг уу?</em></h1>
+            <p class="hint" id="hint" aria-live="polite" aria-atomic="true">No дарчих аа, тирамису чинь хүлээж байна ♡</p>
+            <div class="answers" id="answers">
+              <button class="choice secondary" id="yes" type="button">Yes</button>
+              <button class="choice primary" id="no" type="button">No <span class="heart-icon" aria-hidden="true">♡</span></button>
+            </div>
+          </section>
+          <section id="gift" hidden="" aria-labelledby="gift-title">
+            <h2 class="gift-title" id="gift-title" tabindex="-1"><span class="gift-intro">No дарсан учраас доорх <span id="redeem-method">линкээр</span></span> <em class="accent">тирамису аваарай 🍰</em></h2>
+            <p class="signature">Монитагаас нь 💌</p>
+            <div class="ticket">
+              <p class="label">Тирамисуны бэлгийн купон</p>
+              <code id="coupon-code" class="coupon-code" hidden=""></code>
+              <p id="sample" class="sample" hidden="">«Купон оруулах» хэсэгт тирамисуны линкээ нэмээрэй.</p>
+              <div class="gift-actions" id="gift-actions" hidden="">
+                <button class="action secondary" type="button" id="copy" hidden="">Код хуулах</button>
+                <a class="action primary" id="coupon-link" hidden="" target="_blank" rel="noopener noreferrer">Тирамису авах ↗</a>
+              </div>
+              <p class="copy-note" id="copy-note" role="status"></p>
+            </div>
+            <button class="quiet replay" id="replay" type="button">Дахин тоглох</button>
+          </section>
+          <noscript>Картыг тоглуулахын тулд JavaScript дэмждэг хөтөч дээр нээгээрэй.</noscript>
+        </div>
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+      </article>
+    </div>
+    
+  </main>
+  
+  <script id="gift-data" type="application/json">{"code":"https://conceptspot.info/card?code=GIFT-1542","url":"https://conceptspot.info/card?code=GIFT-1542"}</script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function startCard() {
+      const byId = (id) => document.getElementById(id);
+      const card = byId("card");
+      const yes = byId("yes");
+      const no = byId("no");
+      const question = byId("question");
+      const gift = byId("gift");
+      const hint = byId("hint");
+      const firstHint = hint.textContent;
+      const editor = byId("editor");
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const pristinePage = editor ? document.documentElement.cloneNode(true) : null;
+      let coupon = JSON.parse(byId("gift-data").textContent);
+      let turns = 0;
+      let lastJump = -Infinity;
+      const recentStops = [];
+      const hints = [
+        "«Таалагддаг» гэнэ ээ? Та хоёр чинь анхны болзоон дээрээ яваа юм уу? 🤭",
+        "«Бүр хайртай» гэсэн товч хайгаад байна уу? 👀",
+        "Асуултаа дахиад унш даа. «Таалагддаг уу?» — «Үгүй ээ, бүр хайртай!» 😏",
+        "Тэр «Үгүй ээ» гэдэг чинь No шүү дээ. Дарчих, тирамису надаас 🍰🤎"
+      ];
+
+      function distanceToButton(x, y, box) {
+        const dx = Math.max(box.left - x, 0, x - box.right);
+        const dy = Math.max(box.top - y, 0, y - box.bottom);
+        return Math.hypot(dx, dy);
+      }
+
+      // Land beside the bear or back in the answer row. The heading and No stay clear.
+      function dodge(point) {
+        if (question.hidden || (editor && editor.open)) return;
+        const row = byId("answers").getBoundingClientRect();
+        const art = byId("art-zone").getBoundingClientRect();
+        const old = yes.getBoundingClientRect();
+        const fixed = no.getBoundingClientRect();
+        const width = yes.offsetWidth;
+        const height = yes.offsetHeight;
+        const stops = [];
+        const upper = art.top + 2;
+        const lower = Math.max(upper, art.bottom - height - 2);
+        for (const y of [upper, (upper + lower) / 2, lower]) {
+          stops.push({x: art.left + 2, y}, {x: art.right - width - 2, y});
+        }
+        stops.push(
+          {x: row.left + row.width / 2 - 7 - width, y: row.top + 3},
+          {x: row.left + 1, y: row.top + 3}
+        );
+        const clear = stops.filter(({x, y}) => {
+          const box = {left: x, top: y, right: x + width, bottom: y + height};
+          const avoidsNo = box.right + 9 <= fixed.left || x >= fixed.right + 9 ||
+            box.bottom + 9 <= fixed.top || y >= fixed.bottom + 9;
+          return avoidsNo && Math.hypot(old.left - x, old.top - y) > 38 &&
+            (!point || distanceToButton(point.x, point.y, box) > 20);
+        });
+        if (!clear.length) return;
+        const visible = clear.filter(({y}) => y >= 0 && y + height <= window.innerHeight);
+        const choices = visible.length ? visible : clear;
+        const fresh = choices.filter((stop) => !recentStops.includes(stops.indexOf(stop)));
+        const pool = fresh.length ? fresh : choices;
+        const next = pool[Math.floor(Math.random() * pool.length)];
+        recentStops.push(stops.indexOf(next));
+        if (recentStops.length > 2) recentStops.shift();
+        yes.style.left = (next.x - row.left) + "px";
+        yes.style.top = (next.y - row.top) + "px";
+        yes.classList.remove("hop");
+        void yes.offsetWidth;
+        yes.classList.add("hop");
+        hint.textContent = hints[turns % hints.length];
+        turns += 1;
+        lastJump = performance.now();
+        card.dispatchEvent(new Event("coffee-dodge"));
+      }
+
+      function watchMouse(event) {
+        if (question.hidden || (editor && editor.open) || motion.matches ||
+            (event.pointerType && event.pointerType !== "mouse") ||
+            event.buttons || performance.now() - lastJump < 100) return;
+        if (no.contains(event.target)) return;
+        if (distanceToButton(event.clientX, event.clientY, yes.getBoundingClientRect()) <= 11) {
+          dodge({x: event.clientX, y: event.clientY});
+        }
+      }
+      function pressYes(event) {
+        event.preventDefault();
+        const point = event.changedTouches ? event.changedTouches[0] : event;
+        dodge({x: point.clientX, y: point.clientY});
+      }
+      if (window.PointerEvent) {
+        document.addEventListener("pointermove", watchMouse, {passive: true});
+        yes.addEventListener("pointerdown", pressYes);
+      } else {
+        document.addEventListener("mousemove", watchMouse, {passive: true});
+        yes.addEventListener("touchstart", pressYes, {passive: false});
+        yes.addEventListener("mousedown", pressYes);
+      }
+      // Keyboard and assistive-tech activation work even without a pointer event.
+      yes.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (event.detail === 0 || performance.now() - lastJump > 350) dodge(null);
+      });
+
+      function placeYesAtHome() {
+        yes.style.removeProperty("left");
+        yes.style.removeProperty("top");
+        yes.classList.remove("hop");
+        recentStops.length = 0;
+      }
+      window.addEventListener("resize", placeYesAtHome);
+
+      function safeLink(value) {
+        if (!value) return "";
+        try {
+          const url = new URL(value);
+          return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+        } catch { return ""; }
+      }
+
+      function showCoupon() {
+        const code = coupon.code || "";
+        const url = safeLink(coupon.url);
+        byId("redeem-method").textContent = code && !url ? "кодоор" : "линкээр";
+        byId("coupon-code").textContent = code;
+        byId("coupon-code").hidden = !code;
+        byId("copy").hidden = !code;
+        const link = byId("coupon-link");
+        link.hidden = !url;
+        if (url) link.href = url;
+        else link.removeAttribute("href");
+        byId("gift-actions").hidden = !code && !url;
+        byId("sample").hidden = Boolean(code || url);
+        byId("copy-note").textContent = "";
+      }
+
+      function celebrate() {
+        if (motion.matches) return;
+        const box = byId("confetti");
+        box.replaceChildren();
+        const colors = ["#ae5263", "#d4a34e", "#c78088", "#69938a", "#e5b48b"];
+        const radius = Math.min(209, card.clientWidth * .46);
+        for (let i = 0; i < 29; i++) {
+          const bit = document.createElement("i");
+          const angle = (i + Math.random() * .6) * Math.PI * 2 / 29;
+          const reach = radius * (.65 + .35 * Math.random());
+          bit.style.setProperty("--dx", Math.cos(angle) * reach + "px");
+          bit.style.setProperty("--dy", (Math.sin(angle) * reach - 42) + "px");
+          bit.style.setProperty("--spin", (i * 35) + "deg");
+          bit.style.setProperty("--color", colors[i % colors.length]);
+          bit.addEventListener("animationend", () => bit.remove(), {once: true});
+          box.append(bit);
+        }
+      }
+      function resetCard(focusHeading) {
+        card.classList.remove("is-open");
+        gift.hidden = true;
+        question.hidden = false;
+        turns = 0;
+        hint.textContent = firstHint;
+        placeYesAtHome();
+        byId("confetti").replaceChildren();
+        card.dispatchEvent(new Event("coffee-reset"));
+        if (focusHeading) byId("question-title").focus({preventScroll: true});
+      }
+      no.addEventListener("click", () => {
+        if (question.hidden) return;
+        showCoupon();
+        question.hidden = true;
+        gift.hidden = false;
+        card.classList.add("is-open");
+        card.dispatchEvent(new Event("coffee-open"));
+        byId("gift-title").focus({preventScroll: true});
+        celebrate();
+      });
+      byId("replay").addEventListener("click", () => resetCard(true));
+
+      byId("copy").addEventListener("click", async () => {
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(coupon.code);
+            copied = true;
+          } catch { /* A local file may need selection-based copy. */ }
+        }
+        if (!copied) {
+          const selection = window.getSelection();
+          if (selection) {
+            selection.selectAllChildren(byId("coupon-code"));
+            try { copied = document.execCommand("copy"); } catch { /* Keep text selected. */ }
+          }
+        }
+        byId("copy-note").textContent = copied ? "Кодыг хууллаа ♡" : "Кодоо удаан дарж хуулаарай.";
+      });
+
+      // Only the sender's master file has an editor. Export starts from the untouched page.
+      if (!editor) return;
+      const codeInput = byId("input-code");
+      const urlInput = byId("input-url");
+      byId("edit").addEventListener("click", () => {
+        codeInput.value = coupon.code;
+        urlInput.value = coupon.url;
+        byId("form-error").textContent = "";
+        if (editor.showModal) editor.showModal();
+        else editor.setAttribute("open", "");
+        codeInput.focus();
+      });
+      function closeEditor() {
+        if (editor.close) editor.close();
+        else editor.removeAttribute("open");
+      }
+      byId("cancel-edit").addEventListener("click", closeEditor);
+      byId("editor-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const code = codeInput.value.trim();
+        const enteredUrl = urlInput.value.trim();
+        const url = safeLink(enteredUrl);
+        if ((!code && !enteredUrl) || (enteredUrl && !url)) {
+          byId("form-error").textContent = enteredUrl ?
+            "https:// эсвэл http:// гэж эхэлсэн бүтэн линк оруулаарай." :
+            "Бэлгийн код эсвэл купоны линкээ оруулаарай.";
+          (enteredUrl ? urlInput : codeInput).focus();
+          return;
+        }
+        const root = pristinePage.cloneNode(true);
+        root.querySelectorAll("[data-author-only]").forEach((el) => el.remove());
+        const data = {code, url};
+        const escaped = JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (ch) =>
+          "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));
+        root.querySelector("#gift-data").textContent = escaped;
+        const file = new Blob(["<!doctype html>\n", root.outerHTML], {type: "text/html;charset=utf-8"});
+        const objectUrl = URL.createObjectURL(file);
+        const download = document.createElement("a");
+        download.href = objectUrl;
+        download.download = "monita-gift.html";
+        document.body.append(download);
+        download.click();
+        download.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        coupon = data;
+        closeEditor();
+        resetCard(false);
+        byId("download-note").textContent = "Татсан monita-gift.html файлаа Монитадаа явуулаарай ♡";
+      });
+    });
+  </script>
+  <script>
+    // A little illustrated bear. The cup, steam and expressions are drawn offline.
+    (function drawMascot() {
+      const canvas = document.getElementById("mascot");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const card = document.getElementById("card");
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const ink = "#5c392e";
+      const rose = "#b74e61";
+      const fur = "#dba478";
+      const paths = new Map();
+      let opened = false;
+      let startledAt = -10000;
+      let timer;
+
+      function shape(description) {
+        if (!paths.has(description)) paths.set(description, new Path2D(description));
+        return paths.get(description);
+      }
+      function paint(description, fill, stroke = ink, width = 2) {
+        const path = shape(description);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(path); }
+      }
+      function line(description, color, width = 1.5) { paint(description, null, color, width); }
+      function oval(x, y, rx, ry, color, outline, rotation = 0, weight = 2) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = weight; ctx.stroke(); }
+      }
+      function heart(x, y, size, color, angle = 0) {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(angle); ctx.scale(size / 20, size / 20);
+        paint("M0 8 C-3 5 -12 0 -10 -6 C-9 -11 -3 -12 0 -6 C4 -12 10 -10 10 -5 C11 0 5 5 0 8 Z", color, null);
+        ctx.restore();
+      }
+      function sparkle(x, y, size, color) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
+        paint("M0 -1 Q.09 -.1 .78 0 Q.08 .12 0 1 Q-.08 .12 -.78 0 Q-.09 -.1 0 -1 Z", color, null);
+        ctx.restore();
+      }
+      function coffeeBean(x, y, scale, angle) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
+        oval(0, 0, 5.5, 9, "#966449", ink, 0, 1.4);
+        line("M1 -7 C-3 -1 3 1 -1 7", "#f3c392", 1.1);
+        ctx.restore();
+      }
+      function saucerAndCup() {
+        oval(181, 183, 97, 5.5, "#ead8bd");
+        paint("M72 161 C77 149 121 145 173 145 C222 144 279 146 286 157 C289 170 244 182 184 183 C126 184 83 178 72 166 Z", "#d89086", ink, 2.4);
+        paint("M72 161 C76 150 120 144 175 144 C233 143 281 148 286 157 C290 168 239 176 182 177 C123 178 76 173 72 163 Z", "#f7c8b0", ink, 2);
+        line("M86 161 C102 152 145 150 177 150 M266 160 C253 167 218 171 188 171", "#be776b", 1.4);
+        line("M88 167 Q105 172 131 173", "#ffe7c9", 2.2);
+
+        const handle = "M224 102 C248 83 271 94 266 115 C261 133 244 145 226 143";
+        line(handle, ink, 15);
+        line(handle, "#d38182", 10.7);
+        line("M239 98 C261 87 269 104 258 121", "#f9c1a3", 2.4);
+        const cup = "M101 101 C103 128 113 154 137 165 C152 174 191 176 212 165 C228 155 239 124 243 100 C220 104 132 106 101 101 Z";
+        paint(cup, "#b95462", ink, 2.6);
+        ctx.save(); ctx.clip(shape(cup));
+        paint("M103 103 C115 144 132 163 147 167 C125 158 120 132 119 101 Z", "#d57576", null);
+        paint("M230 103 Q225 147 208 161 Q230 153 241 115 L244 100 Z", "#994351", null);
+        line("M107 111 Q111 137 126 151 M126 154 l4 3", "#f7b49a", 2.8);
+        line("M133 160 C150 169 187 173 205 163", "#ef9c91", 1.4);
+        // A fixed stipple adds a printed texture as the bear moves.
+        for (let i = 0; i < 104; i++) {
+          const x = 103 + ((i * 91 + i * i * 7) % 137);
+          const y = 105 + ((i * 39 + i * i * 3) % 64);
+          oval(x, y, .55, .65, i % 2 ? "#e7988622" : "#66364126");
+        }
+        ctx.restore();
+        oval(172, 100, 71, 15.5, "#f0af9b", ink, -.012, 2.3);
+        oval(172, 99, 65, 10.9, "#865941", ink, -.012, 1.35);
+        line("M111 101 Q127 107 145 106 M217 97 Q226 98 231 100", "#efc494", 1.8);
+        line("M135 107 C151 110 188 111 206 105", "#e4b48b", 1.15);
+        // The little cream heart is painted onto the cup.
+        heart(174, 139, 21, "#ffe5be", -.08);
+        line("M155 138 l-4 -2 M156 144 l-3 1 M193 135 l4 -2 M193 142 l3 1", "#f6c6a5", 1.6);
+      }
+      function bear(time, startle) {
+        const bob = motion.matches ? 0 : Math.sin(time * 1.5) * .8;
+        ctx.save();
+        ctx.translate(0, bob - startle * 3);
+        paint("M142 97 C140 80 149 70 161 69 L183 67 C195 72 205 83 205 99 C186 104 159 104 142 97 Z", fur, ink, 2.1);
+        paint("M149 81 Q163 97 191 86 L193 79 C180 87 161 88 149 81 Z", "#a74857", ink, 1.4);
+        paint("M191 85 Q200 84 201 92 L196 92 L194 98 Q190 92 189 87 Z", rose, ink, 1.3);
+        ctx.save();
+        ctx.translate(173, 65);
+        ctx.rotate(-.065 + startle * .11 + (opened ? .04 : 0));
+        ctx.translate(-173, -65);
+        oval(146, 41, 12, 12, fur, ink, -.15, 2.4);
+        oval(146, 42, 6.2, 6.5, "#c7866b", null);
+        oval(198, 39, 12, 12.6, fur, ink, .18, 2.4);
+        oval(198, 39.5, 6, 6.6, "#c7866b", null);
+        paint("M138 66 C137 47 150 33 171 32 C192 31 207 43 208 62 C210 81 196 91 176 91 C154 92 138 83 138 66 Z", fur, ink, 2.45);
+        line("M146 49 Q148 44 153 42 M154 40 l2 -1 M196 76 l3 -2", "#ebbc8b", 2.4);
+        line("M161 39 l3 -2 M166 38 l3 -2", "#b68159", 1.15);
+        oval(173, 72.5, 13.8, 10.2, "#f6d6a9");
+        oval(149.5, 71.4, 6.2, 3.3, "#dc8c7c", null, .13);
+        oval(196, 69.7, 6.2, 3.3, "#dc8c7c", null, -.15);
+        const blink = !motion.matches && time % 4.8 > 4.61;
+        if (opened || blink) {
+          line("M153 63 Q157 57 161 63 M183 62 Q187 56 191 62", ink, 2.2);
+        } else {
+          const look = startle * 1.9;
+          oval(157 + look, 62.5, 2.4, 3, "#493127");
+          oval(186.5 + look, 61, 2.4, 3, "#493127");
+          oval(157.6 + look, 61.7, .65, .7, "#fff1d6");
+          oval(187.1 + look, 60.3, .65, .7, "#fff1d6");
+        }
+        paint("M168.8 68.5 Q173 65.4 177.4 68 Q179 69.4 174.3 72.7 Q173 73.4 171.8 72.7 Q167.9 70.5 168.8 68.5 Z", ink, null);
+        line("M173.7 72.5 l.1 3 Q170.8 79.1 168.8 76 M173.8 75.5 Q177 78.1 179.1 74.9", ink, 1.35);
+        oval(165, 72.8, .7, .7, "#a4785d"); oval(182.5, 71.8, .7, .7, "#a4785d");
+        ctx.restore();
+        ctx.restore();
+        // Paws wrap over the front lip of the cup.
+        paint("M128 103 C126 96 129 88 136 87 C144 86 150 93 149 101 C148 106 143 109 140 106 Q136 110 133 106 Q130 107 128 103 Z", fur, ink, 1.95);
+        paint("M197 101 C195 93 200 86 207 85 C215 85 221 93 219 99 Q218 104 213 104 Q210 109 205 105 Q201 107 197 101 Z", fur, ink, 1.95);
+        line("M133 100 q0 4 1.7 5.6 M139 101 q-.3 3.2 1.5 5 M205 100 q-.1 3.6 1.1 5 M212 99 q0 3.5 1.3 5", "#97684f", 1);
+      }
+      function frame() {
+        clearTimeout(timer);
+        const now = performance.now();
+        const time = motion.matches ? 0 : now / 1000;
+        const startle = motion.matches ? 0 : Math.max(0, 1 - (now - startledAt) / 650);
+        ctx.setTransform(canvas.width / 360, 0, 0, canvas.height / 205, 0, 0);
+        ctx.clearRect(0, 0, 360, 205);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        const drift = Math.sin(time * 1.2);
+        ctx.save(); ctx.translate(drift * 1.4, -drift * 1.7);
+        line("M117 81 C104 72 122 67 116 56 M123 69 Q129 61 125 55", "#c49b85", 1.75);
+        line("M228 78 C220 69 239 64 233 51 C231 46 229 43 231 38", "#c49b85", 1.8);
+        ctx.restore();
+        sparkle(73, 86, 7, "#bd8d43");
+        sparkle(276, 49 + drift, 6, "#c09653");
+        sparkle(282, 118, 3.8, "#b9856d");
+        heart(89, 49 - drift, 11, "#cd7883", -.35);
+        heart(255, 28 + drift * 1.5, opened ? 18 : 13, "#ba6272", .23);
+        if (opened) heart(273, 17 - drift, 7, "#d59b91", .3);
+        oval(61, 106, 1.6, 1.6, "#b98e71"); oval(290, 65, 1.2, 1.2, "#bf917e");
+        saucerAndCup();
+        bear(time, startle);
+        coffeeBean(271, 177, .84, .96); coffeeBean(285, 172, .65, -.58);
+        sparkle(83, 138, 3.4, "#be9b56");
+        if (!motion.matches && !document.hidden) timer = setTimeout(frame, 100);
+      }
+      card.addEventListener("coffee-dodge", () => { startledAt = performance.now(); frame(); });
+      card.addEventListener("coffee-open", () => { opened = true; frame(); });
+      card.addEventListener("coffee-reset", () => { opened = false; startledAt = -10000; frame(); });
+      document.addEventListener("visibilitychange", frame);
+      if (motion.addEventListener) motion.addEventListener("change", frame);
+      frame();
+    })();
+  </script>
+
+
+</body></html>
